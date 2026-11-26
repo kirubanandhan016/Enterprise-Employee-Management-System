@@ -1,0 +1,82 @@
+name: EEMS CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: Lint, Migrate & Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: eems_ci
+          POSTGRES_PASSWORD: eems_ci_password
+          POSTGRES_DB: eems_ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      APP_ENV: testing
+      SECRET_KEY: ci-testing-secret-key-not-used-in-production-0123456789
+      DATABASE_URL: postgresql+asyncpg://eems_ci:eems_ci_password@localhost:5432/eems_ci_db
+      SYNC_DATABASE_URL: postgresql+psycopg2://eems_ci:eems_ci_password@localhost:5432/eems_ci_db
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Validate application configuration
+        run: |
+          python -c "from app.core.config import settings; from app.main import app; assert app.title == settings.APP_NAME; print('Config OK')"
+
+      - name: Run Ruff linter
+        run: ruff check app tests
+
+      - name: Run Alembic database migrations on PostgreSQL
+        run: alembic upgrade head
+
+      - name: Run Pytest suite with coverage
+        run: pytest --cov=app --cov-report=xml --cov-report=term-missing
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-xml
+          path: coverage.xml
