@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-eems_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eems_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-eems_db}
     ports:
       - "5432:5432"
@@ -38,10 +38,10 @@ services:
       dockerfile: Dockerfile
     container_name: eems-migrate
     env_file:
-      - .env.example
+      - .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
-      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
+      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
     command: ["alembic", "upgrade", "head"]
     depends_on:
       postgres:
@@ -55,11 +55,11 @@ services:
     container_name: eems-api
     restart: unless-stopped
     env_file:
-      - .env.example
+      - .env
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
-      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
+      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
@@ -88,11 +88,11 @@ services:
     container_name: eems-celery-worker
     restart: unless-stopped
     env_file:
-      - .env.example
+      - .env
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
-      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
+      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
@@ -112,11 +112,11 @@ services:
     container_name: eems-celery-beat
     restart: unless-stopped
     env_file:
-      - .env.example
+      - .env
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
-      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:-eems_dev_password}@postgres:5432/${POSTGRES_DB:-eems_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
+      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eems_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-eems_db}
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
