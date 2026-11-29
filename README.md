@@ -73,6 +73,12 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
 
+# Run this command twice to generate two different values. Set one as POSTGRES_PASSWORD and the other as SECRET_KEY in .env:
+python -c "import secrets; print(secrets.token_hex(32))"
+
+# Keep FIRST_SUPERUSER_EMAIL and FIRST_SUPERUSER_PASSWORD empty unless you
+# intentionally need a first admin account; use a unique private password.
+
 # Run migrations (ensure PostgreSQL is running or configure DATABASE_URL)
 alembic upgrade head
 
@@ -90,7 +96,7 @@ Services started: `postgres`, `redis`, `migrate` (Alembic), `api` (`http://local
 
 ## Environment Variables
 
-See [`.env.example`](.env.example) for all configuration options (`SECRET_KEY`, `DATABASE_URL`, `SYNC_DATABASE_URL`, `REDIS_URL`, `CELERY_BROKER_URL`, `CORS_ORIGINS`, `SMTP_*`, `FIRST_SUPERUSER_*`). Never commit `.env` files.
+Copy [`.env.example`](.env.example) to `.env` and configure a unique `SECRET_KEY` (at least 32 characters) and `POSTGRES_PASSWORD` before running the app. Docker Compose now loads the private `.env` file and refuses to start without a PostgreSQL password. `FIRST_SUPERUSER_EMAIL` and `FIRST_SUPERUSER_PASSWORD` are optional and blank by default. Never commit `.env` files or reuse example credentials.
 
 ## API & Database Documentation
 

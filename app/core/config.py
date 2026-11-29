@@ -3,10 +3,8 @@
 from functools import lru_cache
 from typing import Any
 
-from pydantic import field_validator, model_validator
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-_INSECURE_DEFAULT_SECRET = "change-this-to-a-strong-random-64-char-secret-in-production"
 
 
 class Settings(BaseSettings):
@@ -26,7 +24,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     # Security / JWT
-    SECRET_KEY: str = _INSECURE_DEFAULT_SECRET
+    SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -36,12 +34,8 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:8000"]
 
     # Database
-    DATABASE_URL: str = (
-        "postgresql+asyncpg://eems_user:change_me_in_production@localhost:5432/eems_db"
-    )
-    SYNC_DATABASE_URL: str = (
-        "postgresql+psycopg2://eems_user:change_me_in_production@localhost:5432/eems_db"
-    )
+    DATABASE_URL: str
+    SYNC_DATABASE_URL: str
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_ECHO: bool = False
@@ -76,6 +70,13 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_EMAIL: str | None = None
     FIRST_SUPERUSER_PASSWORD: str | None = None
 
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        if len(value) < 32:
+            raise ValueError("SECRET_KEY must contain at least 32 characters.")
+        return value
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: Any) -> list[str]:
@@ -87,12 +88,6 @@ class Settings(BaseSettings):
                 return list(json.loads(stripped))
             return [origin.strip() for origin in stripped.split(",") if origin.strip()]
         return list(value)
-
-    @model_validator(mode="after")
-    def validate_production_security(self) -> "Settings":
-        if self.APP_ENV.lower() == "production" and self.SECRET_KEY == _INSECURE_DEFAULT_SECRET:
-            raise ValueError("SECRET_KEY must be overridden in production environments.")
-        return self
 
     @property
     def is_production(self) -> bool:
