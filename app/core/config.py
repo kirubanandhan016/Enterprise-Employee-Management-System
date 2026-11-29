@@ -3,10 +3,9 @@
 from functools import lru_cache
 from typing import Any
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_INSECURE_DEFAULT_SECRET = "change-this-to-a-strong-random-64-char-secret-in-production"
 
 
 class Settings(BaseSettings):
@@ -26,7 +25,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     # Security / JWT
-    SECRET_KEY: str = _INSECURE_DEFAULT_SECRET
+    SECRET_KEY: str = Field(min_length=32)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -87,12 +86,6 @@ class Settings(BaseSettings):
                 return list(json.loads(stripped))
             return [origin.strip() for origin in stripped.split(",") if origin.strip()]
         return list(value)
-
-    @model_validator(mode="after")
-    def validate_production_security(self) -> "Settings":
-        if self.APP_ENV.lower() == "production" and self.SECRET_KEY == _INSECURE_DEFAULT_SECRET:
-            raise ValueError("SECRET_KEY must be overridden in production environments.")
-        return self
 
     @property
     def is_production(self) -> bool:
