@@ -34,12 +34,8 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:8000"]
 
     # Database
-    DATABASE_URL: str = (
-        "postgresql+asyncpg://eems_user:change_me_in_production@localhost:5432/eems_db"
-    )
-    SYNC_DATABASE_URL: str = (
-        "postgresql+psycopg2://eems_user:change_me_in_production@localhost:5432/eems_db"
-    )
+    DATABASE_URL: str
+    SYNC_DATABASE_URL: str
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_ECHO: bool = False
