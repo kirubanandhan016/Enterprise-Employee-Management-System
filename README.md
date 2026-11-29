@@ -73,7 +73,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
 
-# Generate two different random values, then set POSTGRES_PASSWORD and SECRET_KEY in .env:
+# Run this command twice to generate two different values. Set one as POSTGRES_PASSWORD and the other as SECRET_KEY in .env:
 python -c "import secrets; print(secrets.token_hex(32))"
 
 # Keep FIRST_SUPERUSER_EMAIL and FIRST_SUPERUSER_PASSWORD empty unless you
