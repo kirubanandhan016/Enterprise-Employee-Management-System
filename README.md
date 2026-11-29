@@ -1,6 +1,6 @@
 # Enterprise Employee Management System (EEMS)
 
-A production-grade, modular **Enterprise Employee Management System** backend built with **FastAPI**, **SQLAlchemy 2.0 (async)**, **PostgreSQL**, **Alembic**, **Redis**, **Celery**, **Pytest**, **Docker**, **GitHub Actions**, and **AWS ECS Fargate** infrastructure-as-code.
+A production-style, modular **Enterprise Employee Management System** backend built with **FastAPI**, **SQLAlchemy 2.0 (async)**, **PostgreSQL**, **Alembic**, **Redis**, **Celery**, **Pytest**, **Docker**, **GitHub Actions**, and **AWS ECS Fargate** infrastructure-as-code.
 
 ## Features
 
