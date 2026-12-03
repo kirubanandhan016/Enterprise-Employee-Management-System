@@ -67,32 +67,55 @@ Client ─▶ AWS ALB ─▶ FastAPI (Middleware ─▶ API v1 ─▶ Services �
 
 ## Installation & Local Development
 
+### Windows PowerShell
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+# Generate two different values; put one in SECRET_KEY and the other in POSTGRES_PASSWORD in .env:
+python -c "import secrets; print(secrets.token_hex(32))"
+python -c "import secrets; print(secrets.token_hex(32))"
+# Edit .env and fill both values before starting the app.
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### macOS / Linux
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
-
-# Run this command twice to generate two different values. Set one as POSTGRES_PASSWORD and the other as SECRET_KEY in .env:
+# Generate two different values; put one in SECRET_KEY and the other in POSTGRES_PASSWORD in .env:
 python -c "import secrets; print(secrets.token_hex(32))"
-
-# Keep FIRST_SUPERUSER_EMAIL and FIRST_SUPERUSER_PASSWORD empty unless you
-# intentionally need a first admin account; use a unique private password.
-
-# Run migrations (ensure PostgreSQL is running or configure DATABASE_URL)
+python -c "import secrets; print(secrets.token_hex(32))"
+# Edit .env and fill both values before starting the app.
 alembic upgrade head
-
-# Start API server
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ## Docker Setup
 
-```bash
+1. Copy `.env.example` to `.env` and set a unique `SECRET_KEY` (at least 32 characters) and `POSTGRES_PASSWORD`.
+2. Generate each value separately with `python -c "import secrets; print(secrets.token_hex(32))"`. Never commit `.env`.
+3. From the repository root, run:
+
+```powershell
+docker compose config
 docker compose up -d --build
+docker compose ps
+docker compose logs -f api
 ```
 
-Services started: `postgres`, `redis`, `migrate` (Alembic), `api` (`http://localhost:8000`), `celery-worker`, and `celery-beat`.
+Services started: `postgres`, `redis`, `migrate` (Alembic), `api` (`http://localhost:8000`), `celery-worker`, and `celery-beat`. The API docs are at `http://localhost:8000/docs`.
+
+### Postman smoke tests
+
+Import [`docs/postman/EEMS.postman_collection.json`](docs/postman/EEMS.postman_collection.json) into Postman. Keep the collection's demo email unique or change it before registering. Run the requests in order: Health → Register → Login → Get current user → Rotate refresh token → Logout. Login and refresh requests automatically save the returned token variables. This collection is for local development only; use a dedicated test account and never paste production credentials into it.
 
 ## Environment Variables
 
