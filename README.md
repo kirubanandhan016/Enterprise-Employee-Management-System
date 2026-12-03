@@ -23,7 +23,7 @@ A production-style, modular **Enterprise Employee Management System** backend bu
 - **Security**: PyJWT, bcrypt, SHA-256 hashed refresh/reset tokens
 - **Observability**: Structured JSON logging (`structlog`) + `X-Request-ID` tracing
 - **Testing & Quality**: Pytest, pytest-asyncio, HTTPX, pytest-cov, fakeredis, Ruff
-- **DevOps & Cloud**: Docker, Docker Compose, GitHub Actions CI/CD, AWS CloudFormation (ECS Fargate, ALB, RDS PostgreSQL, ElastiCache Redis, ECR, Secrets Manager, CloudWatch)
+- **DevOps & Cloud**: Docker, Docker Compose, GitHub Actions CI, Render, Railway, AWS CloudFormation (ECS Fargate, ALB, RDS PostgreSQL, ElastiCache Redis, ECR, Secrets Manager, CloudWatch)
 
 ## Architecture Diagram
 
@@ -128,6 +128,8 @@ Copy [`.env.example`](.env.example) to `.env` and configure a unique `SECRET_KEY
 - Database Schema & ERD: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
 - Architecture Guide: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Deployment Guide: [DEPLOYMENT.md](DEPLOYMENT.md)
+- Render Deployment: [deploy/render/README.md](deploy/render/README.md)
+- Railway Deployment: [deploy/railway/README.md](deploy/railway/README.md)
 
 ## Testing & Linting
 
@@ -137,6 +139,8 @@ pytest --cov=app --cov-report=term-missing
 ```
 
 ## Deployment & Live URLs
+
+Deployment guides are available for [Render](deploy/render/README.md), [Railway](deploy/railway/README.md), and [AWS](deploy/aws/cloudformation-eems.yaml). No live production URL is claimed until a deployment is completed and verified.
 
 - AWS Infrastructure Template: [`deploy/aws/cloudformation-eems.yaml`](deploy/aws/cloudformation-eems.yaml)
 - Cost Estimate: [`deploy/aws/COST_ESTIMATE.md`](deploy/aws/COST_ESTIMATE.md)
