@@ -21,7 +21,15 @@
    - API endpoint reference: [`API_ENDPOINTS.md`](API_ENDPOINTS.md)
    - Postman smoke-test collection: [`docs/postman/EEMS.postman_collection.json`](docs/postman/EEMS.postman_collection.json)
 
-## 2. Production AWS Deployment (ECS Fargate + RDS + ElastiCache)
+## 2. Render Deployment
+
+See [`deploy/render/README.md`](deploy/render/README.md) for the complete Render setup. It covers the Docker web service, PostgreSQL, Redis-compatible Key Value, Celery worker, Celery Beat, migrations, health checks, and persistent uploads.
+
+## 3. Railway Deployment
+
+See [`deploy/railway/README.md`](deploy/railway/README.md) for the complete Railway setup. It covers the Docker API service, PostgreSQL, Redis, separate Celery processes, migrations, health checks, and persistent uploads.
+
+## 4. Production AWS Deployment (ECS Fargate + RDS + ElastiCache)
 
 > **Cost and security warning:** The repository's estimate is approximately USD $62.50/month before variable usage and taxes; actual pricing depends on region and account eligibility. The current CloudFormation template exposes the load balancer over HTTP (port 80) and does not configure TLS/HTTPS or a custom domain. Treat this as a portfolio/demo starting point, not a production-ready public deployment, until HTTPS, domain/DNS, backups, monitoring, and security review are completed. Do not deploy paid resources without reviewing and approving the current AWS estimate.
 
@@ -55,7 +63,7 @@ Review [`deploy/aws/COST_ESTIMATE.md`](deploy/aws/COST_ESTIMATE.md) before provi
 3. **Run Alembic migrations as a one-off ECS Fargate task** (using the deployed cluster, subnets, and `ApiTaskDefinition` overriding command to `["alembic", "upgrade", "head"]`).
 4. **Verify health and Swagger UI** using the `LoadBalancerDNS` output from CloudFormation.
 
-## 3. GitHub Actions CI/CD Secrets & Variables
+## 5. GitHub Actions CI/CD Secrets & Variables
 
 Configure in **GitHub Repository Settings → Secrets and variables → Actions**:
 - Secret: `AWS_DEPLOY_ROLE_ARN` (IAM Role trusted by GitHub OIDC)
