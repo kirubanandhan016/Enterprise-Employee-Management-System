@@ -2,20 +2,28 @@
 
 ## 1. Local Docker Compose Deployment
 
-1. Copy `.env.example` to `.env` (optional; `docker-compose.yml` defaults work out-of-the-box for local dev):
-   ```bash
-   cp .env.example .env
+1. Copy `.env.example` to `.env` and set two different strong values: `SECRET_KEY` (at least 32 characters) and `POSTGRES_PASSWORD`. Generate each with `python -c "import secrets; print(secrets.token_hex(32))"`. The `.env` file is required by Compose and must never be committed.
+   ```powershell
+   Copy-Item .env.example .env
+   # Edit .env and paste the two generated values into the matching fields.
    ```
 2. Build and start all services (`postgres`, `redis`, `migrate`, `api`, `celery-worker`, `celery-beat`):
    ```bash
    docker compose up -d --build
    ```
-3. Verify health and API docs:
-   - Health: `curl http://localhost:8000/api/v1/health`
+3. Verify containers and health:
+   ```powershell
+   docker compose ps
+   Invoke-RestMethod http://localhost:8000/api/v1/health/live
+   ```
    - Swagger UI: `http://localhost:8000/docs`
    - ReDoc: `http://localhost:8000/redoc`
+   - API endpoint reference: [`API_ENDPOINTS.md`](API_ENDPOINTS.md)
+   - Postman smoke-test collection: [`docs/postman/EEMS.postman_collection.json`](docs/postman/EEMS.postman_collection.json)
 
 ## 2. Production AWS Deployment (ECS Fargate + RDS + ElastiCache)
+
+> **Cost and security warning:** The repository's estimate is approximately USD $62.50/month before variable usage and taxes; actual pricing depends on region and account eligibility. The current CloudFormation template exposes the load balancer over HTTP (port 80) and does not configure TLS/HTTPS or a custom domain. Treat this as a portfolio/demo starting point, not a production-ready public deployment, until HTTPS, domain/DNS, backups, monitoring, and security review are completed. Do not deploy paid resources without reviewing and approving the current AWS estimate.
 
 Review [`deploy/aws/COST_ESTIMATE.md`](deploy/aws/COST_ESTIMATE.md) before provisioning paid AWS resources.
 
