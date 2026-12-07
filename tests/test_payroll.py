@@ -1,6 +1,12 @@
 """Payroll structure, record generation, status update, and RBAC restriction tests."""
 
+import uuid
+
+import pytest
 from httpx import AsyncClient
+from pydantic import ValidationError
+
+from app.schemas.payroll import SalaryStructureUpsert
 
 
 async def test_payroll_workflow_and_role_restrictions(client: AsyncClient, actors: dict):
@@ -95,3 +101,14 @@ async def test_payroll_workflow_and_role_restrictions(client: AsyncClient, actor
         headers=actors["employee"]["headers"],
     )
     assert forb_other.status_code == 403
+
+
+def test_salary_structure_rejects_deductions_above_gross_salary():
+    with pytest.raises(ValidationError):
+        SalaryStructureUpsert(
+            employee_id=uuid.uuid4(),
+            basic_salary="1000.00",
+            housing_allowance="100.00",
+            tax_deduction="1200.00",
+            effective_from="2026-01-01",
+        )
