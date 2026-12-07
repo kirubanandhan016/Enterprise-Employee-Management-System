@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.common import ORMBaseSchema
 
@@ -26,6 +26,22 @@ class SalaryStructureUpsert(BaseModel):
     other_deductions: Decimal = Field(default=Decimal("0.00"), ge=0)
     effective_from: date
     is_active: bool = True
+
+    @model_validator(mode="after")
+    def validate_nonnegative_net_salary(self) -> "SalaryStructureUpsert":
+        total_allowances = (
+            self.housing_allowance
+            + self.transport_allowance
+            + self.other_allowances
+        )
+        total_deductions = (
+            self.tax_deduction
+            + self.insurance_deduction
+            + self.other_deductions
+        )
+        if self.basic_salary + total_allowances - total_deductions < 0:
+            raise ValueError("Total deductions cannot exceed basic salary plus allowances")
+        return self
 
 
 class SalaryStructureResponse(ORMBaseSchema):
