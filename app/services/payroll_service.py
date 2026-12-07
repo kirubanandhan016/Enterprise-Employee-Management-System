@@ -149,7 +149,11 @@ class PayrollService:
 
             allowances = structure.total_allowances
             deductions = structure.total_deductions
-            net_salary = max(Decimal("0.00"), structure.basic_salary + allowances - deductions)
+            net_salary = structure.basic_salary + allowances - deductions
+            if net_salary < Decimal("0.00"):
+                raise BusinessValidationError(
+                    f"Computed net salary cannot be negative for employee {emp.id}"
+                )
             record = SalaryRecord(
                 employee_id=emp.id,
                 pay_year=pay_year,
